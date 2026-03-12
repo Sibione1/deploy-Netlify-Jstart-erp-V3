@@ -236,7 +236,7 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);dis
 .cost-row{
   display:flex;align-items:center;gap:.75rem;
   padding:.7rem .9rem;background:#fff;border:1px solid var(--border);
-  border-radius:8px;margin-bottom:.4rem;group:relative;
+  border-radius:8px;margin-bottom:.4rem;position:relative;
 }
 .cost-row:hover{border-color:#c7d2fe;background:#fafbff}
 .cost-row .cr-icon{width:2rem;height:2rem;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:.8rem;flex-shrink:0}
@@ -252,7 +252,7 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);dis
 
 /* ═══ PLAN SLIDER ═══ */
 .plan-slider-wrap input[type=range]{
-  -webkit-appearance:none;width:100%;background:transparent;
+  appearance:none; -webkit-appearance:none; width:100%; background:transparent;
 }
 .plan-slider-wrap input[type=range]::-webkit-slider-thumb{
   -webkit-appearance:none;width:24px;height:24px;border-radius:50%;
@@ -883,71 +883,124 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);dis
 
     <!-- ══════════════ SIMULADOR ══════════════ -->
     <div id="view-simulador" class="view">
-      <div class="grid2" style="gap:1rem;margin-bottom:1rem">
+      <div class="grid2" style="gap:1.25rem;margin-bottom:1.5rem">
         <!-- Simulator Card -->
         <div class="panel">
-          <div class="panel-header"><span class="panel-title"><i class="fa-solid fa-calculator" style="color:var(--brand)"></i> Simulador de Planos WS125 2B</span></div>
+          <div class="panel-header">
+            <span class="panel-title"><i class="fa-solid fa-calculator" style="color:var(--brand)"></i> Simulador de Economia Real</span>
+            <div style="display:flex;align-items:center;gap:.75rem">
+               <button class="btn btn-ghost btn-sm" onclick="window.open('simulator.html','_blank')" title="Abrir em nova aba modo App"><i class="fa-solid fa-up-right-from-square"></i> Abrir Versão App</button>
+               <span style="font-size:.7rem;color:var(--muted)">Rodagem Mensal:</span>
+               <div style="display:flex;align-items:center;gap:.3rem">
+                 <input type="number" id="sim-km-mensal" value="3000" oninput="updateSimulador()" style="width:75px;padding:.3rem .5rem;border:1px solid var(--border);border-radius:8px;font-family:'DM Mono',monospace;font-size:.85rem;font-weight:700;color:var(--brand);text-align:center">
+                 <span style="font-size:.65rem;font-weight:700;color:var(--muted)">KM</span>
+               </div>
+            </div>
+          </div>
           <div class="panel-body">
-            <div class="form-group" style="margin-bottom:1rem">
-              <label>Prazo do Contrato: <strong id="sim-prazo-label">36 meses</strong></label>
+            <div class="form-group" style="margin-bottom:1.25rem">
+              <label style="display:flex;justify-content:space-between;align-items:center">Prazo do Contrato: <strong id="sim-prazo-label" style="color:var(--brand);font-size:1rem">36 meses</strong></label>
               <div class="plan-slider-wrap" style="margin-top:.75rem">
                 <input type="range" id="sim-slider" min="20" max="56" step="1" value="36" oninput="updateSimulador()">
-                <div style="display:flex;justify-content:space-between;font-size:.65rem;color:var(--muted);margin-top:.3rem">
-                  <span>20m</span><span>28m</span><span>36m</span><span>48m</span><span>56m</span>
+                <div style="display:flex;justify-content:space-between;font-size:.62rem;color:var(--muted);margin-top:.4rem;font-weight:600;text-transform:uppercase;letter-spacing:.05em">
+                  <span>20 Meses</span><span>28 Meses</span><span>36 Meses</span><span>48 Meses</span><span>56 Meses</span>
                 </div>
               </div>
             </div>
-            <div style="background:linear-gradient(135deg,var(--brand-dd),var(--brand));border-radius:12px;padding:1.5rem;color:#fff;margin-bottom:1rem">
-              <div style="font-size:.65rem;font-weight:700;opacity:.7;text-transform:uppercase;letter-spacing:.08em;margin-bottom:.25rem">Parcela Semanal</div>
-              <div id="sim-semanal" style="font-family:'Syne',sans-serif;font-size:2.5rem;font-weight:800;line-height:1">R$ 308</div>
-              <div style="font-size:.75rem;opacity:.7;margin-top:.35rem">≈ R$ 44/dia</div>
+
+            <div style="background:var(--sidebar);border-radius:16px;padding:1.5rem;color:#fff;margin-bottom:1.25rem;position:relative;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,0.15)">
+              <div style="position:absolute;right:-20px;bottom:-20px;font-size:7rem;opacity:0.04;transform:rotate(-15deg)"><i class="fa-solid fa-bolt"></i></div>
+              <div style="display:flex;justify-content:space-between;align-items:center;position:relative;z-index:1">
+                <div style="flex:1">
+                  <div style="font-size:.62rem;font-weight:700;opacity:.5;text-transform:uppercase;letter-spacing:.1em;margin-bottom:.35rem">Plano WS125 Elétrica</div>
+                  <div id="sim-mensal" style="font-family:'Syne',sans-serif;font-size:2.4rem;font-weight:800;line-height:1">R$ 1.335</div>
+                  <div id="sim-semanal" style="font-size:.72rem;opacity:.5;margin-top:.5rem;font-family:'DM Mono'">~ R$ 308,00 / semana</div>
+                </div>
+                <div style="width:1px;height:60px;background:rgba(255,255,255,0.1);margin:0 1.5rem"></div>
+                <div style="flex:1;text-align:right">
+                  <div style="font-size:.62rem;font-weight:700;opacity:.5;text-transform:uppercase;letter-spacing:.1em;margin-bottom:.35rem">Economia Gerada</div>
+                  <div id="sim-economia-val" style="font-family:'Syne',sans-serif;font-size:2.4rem;font-weight:800;line-height:1;color:var(--green)">R$ 1.150</div>
+                  <div id="sim-economia-anual" style="font-size:.72rem;color:var(--green);opacity:1;margin-top:.5rem;font-weight:800;font-family:'DM Mono'">R$ 13.800,00 / ano</div>
+                </div>
+              </div>
+              
+              <div style="margin-top:1.75rem;position:relative;z-index:1">
+                <div style="display:flex;justify-content:space-between;font-size:.68rem;margin-bottom:.5rem;font-weight:600;opacity:.8">
+                  <span>Custo Combustão: <strong id="sim-custo-combustao" style="font-family:'DM Mono'">R$ 2.485</strong></span>
+                  <span>Vantagem Real: <strong id="sim-eficiencia-pct" style="color:var(--green);font-size:.8rem">54%</strong></span>
+                </div>
+                <div style="height:10px;background:rgba(255,255,255,0.08);border-radius:20px;overflow:hidden;border:1px solid rgba(255,255,255,0.05)">
+                   <div id="sim-comp-bar" style="height:100%;background:linear-gradient(90deg, var(--brand),#38bdf8);width:54%;transition:width .6s cubic-bezier(0.34, 1.56, 0.64, 1)"></div>
+                </div>
+              </div>
             </div>
-            <div class="grid3" style="gap:.5rem">
-              <div style="background:#f8fafc;border:1px solid var(--border);border-radius:8px;padding:.85rem;text-align:center">
-                <div style="font-size:.6rem;color:var(--muted);font-weight:700;text-transform:uppercase;margin-bottom:.2rem">Mensal</div>
-                <div id="sim-mensal" class="text-mono" style="font-size:.9rem;font-weight:700">R$ 1.335</div>
+
+            <div class="grid3" style="gap:.75rem">
+              <div class="sim-card" style="background:#f8fafc;border:1px solid var(--border);border-radius:12px;padding:.85rem;text-align:center">
+                <div style="font-size:.58rem;color:var(--muted);font-weight:800;text-transform:uppercase;margin-bottom:.35rem;letter-spacing:.05em">Total do Plano</div>
+                <div id="sim-total" class="text-mono" style="font-size:.9rem;font-weight:800;color:var(--text)">R$ 48.060</div>
               </div>
-              <div style="background:#f8fafc;border:1px solid var(--border);border-radius:8px;padding:.85rem;text-align:center">
-                <div style="font-size:.6rem;color:var(--muted);font-weight:700;text-transform:uppercase;margin-bottom:.2rem">Total Plano</div>
-                <div id="sim-total" class="text-mono" style="font-size:.9rem;font-weight:700;color:var(--muted)">R$ 48.060</div>
+              <div style="background:#f8fafc;border:1px solid var(--border);border-radius:12px;padding:.85rem;text-align:center">
+                <div style="font-size:.58rem;color:var(--muted);font-weight:800;text-transform:uppercase;margin-bottom:.35rem;letter-spacing:.05em">Manutenção Inc.</div>
+                <div style="font-size:.9rem;font-weight:800;color:var(--green)">100%</div>
               </div>
-              <div style="background:#f8fafc;border:1px solid var(--border);border-radius:8px;padding:.85rem;text-align:center">
-                <div style="font-size:.6rem;color:var(--muted);font-weight:700;text-transform:uppercase;margin-bottom:.2rem">Coeficiente</div>
-                <div id="sim-coef" class="text-mono" style="font-size:.9rem;font-weight:700;color:var(--muted)">0,0689</div>
-              </div>
-            </div>
-            <div style="margin-top:1rem;padding:.85rem;background:var(--green-l);border-radius:8px;border:1px solid #a7f3d0">
-              <div style="font-size:.68rem;font-weight:700;color:var(--green-d);text-transform:uppercase;margin-bottom:.35rem">💡 Economia vs Gasolina</div>
-              <div style="display:flex;justify-content:space-between;font-size:.78rem;color:#065f46">
-                <span>Combustível economizado:</span><strong id="sim-economia">≈ R$ 800–1.200/mês</strong>
+              <div style="background:#f8fafc;border:1px solid var(--border);border-radius:12px;padding:.85rem;text-align:center">
+                <div style="font-size:.58rem;color:var(--muted);font-weight:800;text-transform:uppercase;margin-bottom:.35rem;letter-spacing:.05em">Coeficiente</div>
+                <div id="sim-coef" class="text-mono" style="font-size:.9rem;font-weight:800;color:var(--muted)">0,0689</div>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- Plan comparison -->
-        <div class="panel">
-          <div class="panel-header"><span class="panel-title"><i class="fa-solid fa-table-list" style="color:var(--purple)"></i> Tabela de Planos (20–56 meses)</span>
-            <button class="btn btn-ghost btn-sm" onclick="exportPlanTable()"><i class="fa-solid fa-download"></i> Exportar</button>
+        <!-- Maintenance Settings -->
+        <div class="panel" style="display:flex; flex-direction:column">
+          <div class="panel-header">
+            <span class="panel-title"><i class="fa-solid fa-wrench" style="color:var(--amber)"></i> Despesas de Rodagem (Combustão)</span>
+            <button class="btn btn-primary btn-sm" onclick="addSimItem()" style="padding:.4rem .8rem"><i class="fa-solid fa-plus"></i> Novo Item</button>
           </div>
-          <div class="tbl-wrap scroll-area" style="max-height:380px">
-            <table class="tbl" id="plan-table">
-              <thead><tr><th>Prazo</th><th class="r">Mensal</th><th class="r">Semanal</th><th class="r">Diária</th><th class="r">Total</th><th>Coef.</th></tr></thead>
-              <tbody id="plan-tbody"><!-- JS --></tbody>
-            </table>
+          <div class="panel-body scroll-area" style="flex:1; max-height:430px">
+            <div id="sim-manut-list" style="display:flex;flex-direction:column;gap:.75rem">
+              <!-- JS rendered -->
+            </div>
           </div>
         </div>
       </div>
-
-      <!-- Revenue projection moved to Dashboard -->
-      <div class="panel">
-        <div class="panel-header"><span class="panel-title"><i class="fa-solid fa-chart-line" style="color:var(--green)"></i> Projeção de Receita</span></div>
+      
+      <!-- Summary Row -->
+      <div class="panel" style="margin-bottom:1.5rem">
+        <div class="panel-header">
+          <span class="panel-title"><i class="fa-solid fa-chart-pie" style="color:var(--brand)"></i> Análise de Viabilidade Econômica</span>
+        </div>
         <div class="panel-body">
-          <div style="text-align:center;padding:1.5rem;color:var(--muted);font-size:.85rem">
-            <i class="fa-solid fa-arrow-left" style="margin-right:.5rem"></i>
-            A Projeção de Receita por Tamanho de Frota foi movida para o <strong>Dashboard</strong> principal.
-            <br><button class="btn btn-ghost btn-sm" style="margin-top:.75rem" onclick="showView('dashboard')">Ver no Dashboard</button>
-          </div>
+            <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:2rem; align-items:center">
+               <div style="padding:1.5rem; background:#f0fdf4; border-radius:16px; border:1px solid #bbf7d0">
+                 <div style="font-size:.65rem; font-weight:700; color:#166534; text-transform:uppercase; margin-bottom:.5rem">Retorno Real</div>
+                 <div style="font-size:.78rem; color:#14532d">A economia mensal de <strong id="sim-eco-mensal-final" style="font-size:1.1rem">R$ 0,00</strong> garante que o veículo se pague sozinho ao longo do tempo.</div>
+               </div>
+               <div style="padding:1.5rem; background:#eff6ff; border-radius:16px; border:1px solid #bfdbfe">
+                 <div style="font-size:.65rem; font-weight:700; color:#1e40af; text-transform:uppercase; margin-bottom:.5rem">Custo Diário Médio (Combustão)</div>
+                 <div id="sim-custo-comb-total" style="font-family:'Syne',sans-serif; font-size:1.8rem; font-weight:800; color:var(--brand)">R$ 0,00</div>
+                 <div style="font-size:.65rem; color:var(--muted); margin-top:.2rem">Eficiência total baseada na rodagem</div>
+               </div>
+               <div style="padding:1.5rem; background:#fff7ed; border-radius:16px; border:1px solid #ffedd5">
+                 <div style="font-size:.65rem; font-weight:700; color:#9a3412; text-transform:uppercase; margin-bottom:.5rem">Economia Anual Estimada</div>
+                 <div id="sim-eco-anual-final" style="font-family:'Syne',sans-serif; font-size:1.8rem; font-weight:800; color:var(--amber)">R$ 0,00</div>
+                 <div style="font-size:.65rem; color:var(--muted); margin-top:.2rem">Considerando 12 meses de operação</div>
+               </div>
+            </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title"><i class="fa-solid fa-table-list" style="color:var(--purple)"></i> Tabela Comparativa de Planos</span>
+          <button class="btn btn-ghost btn-sm" onclick="exportPlanTable()"><i class="fa-solid fa-download"></i> Exportar</button>
+        </div>
+        <div class="tbl-wrap">
+          <table class="tbl" id="plan-table">
+            <thead><tr><th>Prazo</th><th class="r">Mensal</th><th class="r">Semanal</th><th class="r">Diária</th><th class="r">Total</th><th>Coef.</th></tr></thead>
+            <tbody id="plan-tbody"><!-- JS --></tbody>
+          </table>
         </div>
       </div>
     </div>
@@ -1929,9 +1982,14 @@ CREATE POLICY "allow_all" ON jstart_custos    FOR ALL USING (true) WITH CHECK (t
         </div>
       </div>
     </div>
-    <div class="modal-footer">
-      <button class="btn btn-ghost" onclick="closeModal('modal-cliente')">Cancelar</button>
-      <button class="btn btn-primary" onclick="saveCliente()"><i class="fa-solid fa-save"></i> Salvar Cliente</button>
+    <div class="modal-footer" style="justify-content:space-between">
+      <div style="display:flex;gap:.5rem">
+        <button class="btn btn-ghost" onclick="closeModal('modal-cliente'); showView('simulador')"><i class="fa-solid fa-calculator" style="color:var(--brand)"></i> Simular Economia</button>
+      </div>
+      <div style="display:flex;gap:.5rem">
+        <button class="btn btn-ghost" onclick="closeModal('modal-cliente')">Cancelar</button>
+        <button class="btn btn-primary" onclick="saveCliente()"><i class="fa-solid fa-save"></i> Salvar Cliente</button>
+      </div>
     </div>
   </div>
 </div>
@@ -2977,6 +3035,17 @@ CREATE POLICY "allow_all" ON jstart_custos    FOR ALL USING (true) WITH CHECK (t
 const CFG_KEY = 'jstart_erp_cfg';
 const DATA_KEY = 'jstart_erp_data';
 
+// Real-time synchronization listener
+window.addEventListener('storage', (e) => {
+  if (e.key === DATA_KEY) {
+    loadLocal();
+    if (el('view-dashboard').classList.contains('active')) renderDashboard();
+    if (el('view-clientes').classList.contains('active')) renderClientes();
+    if (el('view-contratos').classList.contains('active')) renderContratos();
+    toast('Dados atualizados via App Externo', 'info');
+  }
+});
+
 let CFG = {
   scriptUrl: '',
   empresa: 'J-Start',
@@ -3059,6 +3128,17 @@ let DB = {
   contas: [],
   receber: [],
   contratos: [],
+  simulator: {
+    km_mensal: 3000,
+    items: [
+      {id:'sim1', label:'Gasolina (L)', custo:6.20, consumo_km:35, icon:'fa-gas-pump', type:'combustivel'},
+      {id:'sim2', label:'Óleo (1L)', custo:45, intervalo_km:3000, icon:'fa-oil-can', type:'manut'},
+      {id:'sim3', label:'Filtros', custo:70, intervalo_km:10000, icon:'fa-filter', type:'manut'},
+      {id:'sim4', label:'Freios (Pastilhas)', custo:50, intervalo_km:12000, icon:'fa-hand-stop', type:'manut'},
+      {id:'sim5', label:'Relação (Kit)', custo:350, intervalo_km:15000, icon:'fa-gear', type:'manut'},
+      {id:'sim6', label:'Pneus (Par)', custo:480, intervalo_km:18000, icon:'fa-circle-dot', type:'manut'},
+    ]
+  },
 };
 
 // ── MAINTENANCE ITEMS CONFIG ─────────────────────────────
@@ -3947,7 +4027,27 @@ function saveCliente(){
   saveLocal();
   closeModal('modal-cliente');
   renderClientes(); renderClienteKpis();
+  
+  // Sync to Supabase Immediately
+  if (typeof _supaReady !== 'undefined' && _supaReady) {
+    supaPush().then(() => toast('Supabase atualizado!', 'success')).catch(e => console.warn('Supabase Push error', e));
+  }
+
   toast(editingCliId?'Cliente atualizado!':'Cliente cadastrado!');
+  
+  // If new client, open contract generator
+  if (!editingCliId) {
+    setTimeout(() => {
+      openContratoModal(null);
+      // Pre-select the new client and trigger detail population
+      const cliSel = el('cont-cliente');
+      if (cliSel) {
+        cliSel.value = cliente.id;
+        onContratoClienteChange();
+      }
+    }, 500);
+  }
+
   updateSidebarBadges();
 }
 
@@ -4344,17 +4444,104 @@ function getPendingManut(){
 }
 
 // ── SIMULADOR ─────────────────────────────────────────────
-function updateSimulador(){
-  const prazo = parseInt(el('sim-slider')?.value||36);
+function updateSimuladores(){
+  // Update view simulador if it exists
+  const kmMensal = parseFloat(el('sim-km-mensal')?.value || 3000);
+  DB.simulator.km_mensal = kmMensal;
+
+  const prazo = parseInt(el('sim-slider')?.value || 36);
   const data = TABLE[prazo];
   if(!data) return;
-  const semanal = Math.round(data.mensal*12/52);
-  const diario = Math.round(data.mensal/30);
-  el('sim-prazo-label').textContent = prazo+' meses';
-  el('sim-semanal').textContent = fmt(semanal);
-  el('sim-mensal').textContent = fmt(data.mensal);
-  el('sim-total').textContent = fmt(data.total);
-  el('sim-coef').textContent = data.coef.toFixed(4).replace('.',',');
+
+  const semanal = Math.round(data.mensal * 12 / 52);
+  const items = DB.simulator.items || [];
+  
+  let custoCombustion = 0;
+  items.forEach(item => {
+    if(item.valor_f_mensal > 0) {
+      custoCombustion += item.valor_f_mensal;
+    } else {
+      if(item.type === 'combustivel'){
+        custoCombustion += (kmMensal / (item.consumo_km||1)) * item.custo;
+      } else {
+        custoCombustion += (kmMensal / (item.intervalo_km||1)) * item.custo;
+      }
+    }
+  });
+
+  const economia = custoCombustion - data.mensal;
+  const pct = Math.round((data.mensal / custoCombustion) * 100);
+
+  if(el('sim-prazo-label')) el('sim-prazo-label').textContent = prazo + ' meses';
+  if(el('sim-semanal')) el('sim-semanal').textContent = fmt(semanal);
+  if(el('sim-mensal')) el('sim-mensal').textContent = fmt(data.mensal);
+  if(el('sim-total')) el('sim-total').textContent = fmt(data.total);
+  if(el('sim-coef')) el('sim-coef').textContent = data.coef.toFixed(4).replace('.', ',');
+  
+  if(el('sim-custo-combustao')) el('sim-custo-combustao').textContent = fmt(custoCombustion);
+  if(el('sim-economia-val')) el('sim-economia-val').textContent = fmt(economia);
+  if(el('sim-economia-anual')) el('sim-economia-anual').textContent = fmt(economia * 12) + ' / ano';
+  if(el('sim-comp-bar')) el('sim-comp-bar').style.width = Math.min(100, pct) + '%';
+  if(el('sim-eficiencia-pct')) el('sim-eficiencia-pct').textContent = (100 - pct) + '%';
+}
+
+function updateSimulador() { updateSimuladores(); }
+
+function renderSimulador(){
+  if(el('sim-km-mensal')) el('sim-km-mensal').value = DB.simulator.km_mensal || 3000;
+  renderSimuladorTabela();
+  updateSimuladores();
+  renderPlanTable();
+}
+
+function renderSimuladorTabela(){
+  const list = el('sim-manut-list');
+  if(!list) return;
+  list.innerHTML = (DB.simulator.items || []).map(item=>`
+    <div class="cost-row" style="display:grid; grid-template-columns: 2.5rem 1fr 6rem 6rem 6rem 2rem; gap:.75rem; align-items:center; background:#f8fafc; padding:.75rem; border-radius:10px; border:1px solid var(--border)">
+      <div class="cr-icon" style="background:var(--brand-l);color:var(--brand);width:2rem;height:2rem;display:flex;align-items:center;justify-content:center;border-radius:8px"><i class="fa-solid ${item.icon}"></i></div>
+      <div style="flex:1">
+        <input type="text" value="${item.label}" onchange="updateSimItem('${item.id}','label',this.value)" class="sim-input-bare" style="font-weight:700; font-size:.8rem; border:none; background:transparent; width:100%; outline:none">
+        <div style="font-size:.62rem;color:var(--muted);margin-top:.1rem">${item.type==='combustivel'?'Combustível/Consumo':'Manutenção Preventiva'}</div>
+      </div>
+      <div>
+        <div style="font-size:.58rem;text-transform:uppercase;color:var(--muted);margin-bottom:.2rem;font-weight:700">Custo (R$)</div>
+        <input type="number" value="${item.custo}" onchange="updateSimItem('${item.id}','custo',this.value)" step="0.01" style="width:100%; font-size:.75rem; padding:.25rem; border:1px solid var(--border); border-radius:4px">
+      </div>
+      <div>
+        <div style="font-size:.58rem;text-transform:uppercase;color:var(--muted);margin-bottom:.2rem;font-weight:700">${item.type==='combustivel'?'KM/L':'Interv.(KM)'}</div>
+        <input type="number" value="${item.type==='combustivel'?item.consumo_km:item.intervalo_km}" onchange="updateSimItem('${item.id}','${item.type==='combustivel'?'consumo_km':'intervalo_km'}',this.value)" style="width:100%; font-size:.75rem; padding:.25rem; border:1px solid var(--border); border-radius:4px">
+      </div>
+      <div>
+        <div style="font-size:.58rem;text-transform:uppercase;color:var(--muted);margin-bottom:.2rem;font-weight:700">Gasto Mensal</div>
+        <input type="number" value="${item.valor_f_mensal||0}" placeholder="Opcional" oninput="updateSimItem('${item.id}','valor_f_mensal',this.value)" style="width:100%; font-size:.75rem; padding:.25rem; border:1px solid #fee08b; background:#fff9eb; border-radius:4px">
+      </div>
+      <button class="btn-icon del btn-sm" onclick="removeSimItem('${item.id}')" style="margin-top:1rem"><i class="fa-solid fa-trash"></i></button>
+    </div>`).join('');
+}
+
+function updateSimItem(id, f, v){
+  const idx = DB.simulator.items.findIndex(i=>i.id===id);
+  if(idx>=0){
+    DB.simulator.items[idx][f] = (f==='label')?v:parseFloat(v)||0;
+    saveLocal();
+    updateSimuladores();
+  }
+}
+
+function addSimItem(){
+  const id = uid();
+  DB.simulator.items.push({id, label:'Novo Item', custo:0, intervalo_km:5000, icon:'fa-circle-dot', type:'manut'});
+  saveLocal();
+  renderSimuladorTabela();
+  updateSimuladores();
+}
+
+function removeSimItem(id){
+  DB.simulator.items = DB.simulator.items.filter(i=>i.id!==id);
+  saveLocal();
+  renderSimuladorTabela();
+  updateSimuladores();
 }
 
 function renderPlanTable(){
@@ -6374,6 +6561,12 @@ function saveContrato(){
   }
   saveLocal();
   closeModal('modal-contrato');
+  
+  // Sync to Supabase Immediately
+  if (typeof _supaReady !== 'undefined' && _supaReady) {
+    supaPush().then(() => toast('Supabase atualizado!', 'success')).catch(e => console.warn('Supabase Push error', e));
+  }
+  
   renderContratos();
   toast(editingContratoId?'Contrato atualizado!':'Contrato criado com sucesso!');
 }
