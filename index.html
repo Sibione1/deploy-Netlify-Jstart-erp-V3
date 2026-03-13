@@ -282,12 +282,18 @@
     <!-- Left Column: Settings & Visualization -->
     <div style="display:flex; flex-direction:column; gap:1.5rem">
       <div class="panel">
-        <div class="panel-header">
-          <span class="panel-title"><i class="fa-solid fa-calculator" style="color:var(--brand)"></i> Configurações do Plano</span>
-          <div style="display:flex; align-items:center; gap:.5rem">
-            <span style="font-size:.65rem;font-weight:800;color:var(--muted)">KM Mensal:</span>
-            <div id="sim-km-mensal-trigger" class="sim-input-box" onclick="openPicker('km_mensal','km_mensal','KM Mensal')" style="width:75px; text-align:center; padding:.3rem; border:1px solid var(--border); border-radius:8px; font-family:'DM Mono'; font-weight:700">3000</div>
-            <input type="hidden" id="sim-km-mensal" value="3000">
+        <div class="panel-header" style="flex-wrap:wrap; gap:1rem;">
+          <span class="panel-title"><i class="fa-solid fa-calculator" style="color:var(--brand)"></i> Configurações</span>
+          <div style="display:flex; align-items:center; gap:1rem; flex-wrap:wrap;">
+            <div style="display:flex; align-items:center; gap:.5rem">
+              <span style="font-size:.65rem;font-weight:800;color:var(--muted)">KM Mensal:</span>
+              <div id="sim-km-mensal-trigger" class="sim-input-box" onclick="openPicker('km_mensal','km_mensal','KM Mensal')" style="width:65px; text-align:center; padding:.3rem; border:1px solid var(--border); border-radius:8px; font-family:'DM Mono'; font-weight:700; cursor:pointer;">3000</div>
+              <input type="hidden" id="sim-km-mensal" value="3000">
+            </div>
+            <div style="display:flex; align-items:center; gap:.5rem">
+              <span style="font-size:.65rem;font-weight:800;color:var(--brand)">Entrada(R$):</span>
+              <div id="sim-caucao-trigger" class="sim-input-box" onclick="openPicker('caucao','caucao','Valor da Entrada / Caução')" style="width:85px; text-align:center; padding:.3rem; border:1px solid var(--brand); background:var(--brand-l); color:var(--brand-d); border-radius:8px; font-family:'DM Mono'; font-weight:800; cursor:pointer;">0,00</div>
+            </div>
           </div>
         </div>
         <div class="panel-body">
@@ -483,6 +489,7 @@ function toast(msg, type='success'){
 // Global State
 let simulator = {
   km_mensal: 3000,
+  caucao: 0,
   prazo: 36,
   items: [
     {id:'s1', label:'Gasolina (L)', custo:6.20, consumo_km:35, icon:'fa-gas-pump', type:'combustivel', valor_f_mensal: 0},
@@ -516,6 +523,10 @@ function updateAll(){
   const data = TABLE[simulator.prazo];
   if(!data) return;
 
+  // Reduce Mensal by Caucao portion natively
+  let calcMensal = data.mensal - (simulator.caucao / simulator.prazo);
+  if(calcMensal < 0) calcMensal = 0;
+
   let totalCombustion = 0;
   simulator.items.forEach(item => {
     if(item.valor_f_mensal > 0) {
@@ -529,12 +540,12 @@ function updateAll(){
     }
   });
 
-  const semanal = Math.round(data.mensal * 12 / 52);
-  const economia = totalCombustion - data.mensal;
-  const pct = Math.round((data.mensal / totalCombustion) * 100);
+  const semanal = Math.round(calcMensal * 12 / 52);
+  const economia = totalCombustion - calcMensal;
+  const pct = Math.round((calcMensal / totalCombustion) * 100);
 
   el('sim-prazo-label').textContent = simulator.prazo + ' meses';
-  el('sim-mensal').textContent = fmt(data.mensal);
+  el('sim-mensal').textContent = fmt(calcMensal);
   el('sim-semanal').textContent = `~ ${fmt(semanal)} / semana`;
   el('sim-economia-val').textContent = fmt(economia);
   el('sim-economia-anual').textContent = `${fmt(economia * 12)} / ano`;
@@ -593,6 +604,7 @@ function openPicker(id, field, label){
   
   let valNum = 0;
   if(id === 'km_mensal') valNum = simulator.km_mensal;
+  else if(id === 'caucao') valNum = simulator.caucao;
   else valNum = simulator.items.find(i=>i.id===id)[field] || 0;
   
   const floatVal = parseFloat(valNum);
@@ -665,6 +677,11 @@ function confirmPicker(){
     el('sim-km-mensal').value = val;
     el('sim-km-mensal-trigger').textContent = val;
     updateAll();
+  } else if(currentPicker.field === 'caucao') {
+    val = parseFloat(`${getW('picker-w-v1')}${getW('picker-w-v2')}${getW('picker-w-1')}${getW('picker-w-2')}${getW('picker-w-3')}.${getW('picker-w-4')}${getW('picker-w-5')}`);
+    simulator.caucao = val;
+    el('sim-caucao-trigger').textContent = val.toLocaleString('pt-BR',{minimumFractionDigits:2});
+    updateAll();
   } else {
     val = parseFloat(`${getW('picker-w-v1')}${getW('picker-w-v2')}${getW('picker-w-1')}${getW('picker-w-2')}${getW('picker-w-3')}.${getW('picker-w-4')}${getW('picker-w-5')}`);
     updateItem(currentPicker.id, currentPicker.field, val);
@@ -708,8 +725,8 @@ function openNewFlow(){
     <div style="font-weight:700; color:var(--brand); border-bottom:1px solid var(--border); padding-bottom:.5rem; margin-bottom:.5rem">Proposta Selecionada</div>
     <div style="display:grid; grid-template-columns:1fr 1fr; gap:.5rem">
       <div>Plano: <strong>${simulator.prazo} meses</strong></div>
-      <div>Mensalidade: <strong>${fmt(TABLE[simulator.prazo].mensal)}</strong></div>
-      <div>Economia Est.: <strong style="color:var(--green)">${fmt(parseFloat(el('sim-economia-val').textContent.replace('R$\xa0','').replace('.','').replace(',','.')))}</strong></div>
+      <div>Mensalidade: <strong>${el('sim-mensal').textContent}</strong></div>
+      <div style="grid-column:1 / -1; font-size:.7rem; color:var(--muted)">Entrada / Caução: ${fmt(simulator.caucao)}</div>
     </div>
   `;
   el('modal-flow').classList.add('open');
@@ -727,13 +744,20 @@ async function confirmFlow(){
   let dbStr = localStorage.getItem(DATA_KEY);
   let db = dbStr ? JSON.parse(dbStr) : {clientes:[], contratos:[], motos:[]};
 
+  let finalMensal = TABLE[simulator.prazo].mensal;
+  if(simulator.caucao > 0) {
+     finalMensal -= (simulator.caucao / simulator.prazo);
+     if(finalMensal < 0) finalMensal = 0;
+  }
+
   const cid = 'cli_' + Date.now();
   const nc = {
     id: cid,
     nome,
     telefone: tel,
     plano: simulator.prazo,
-    parcela: TABLE[simulator.prazo].mensal,
+    caucao: simulator.caucao,
+    parcela: finalMensal,
     status: 'Lead',
     data_cadastro: new Date().toISOString()
   };
@@ -747,7 +771,8 @@ async function confirmFlow(){
     cliente_id: cid,
     cliente_nome: nome,
     plano: simulator.prazo,
-    parcela: TABLE[simulator.prazo].mensal,
+    caucao: simulator.caucao,
+    parcela: finalMensal,
     status: 'Pendente',
     inicio: new Date().toISOString().split('T')[0]
   });

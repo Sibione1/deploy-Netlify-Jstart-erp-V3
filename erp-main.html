@@ -467,7 +467,7 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);dis
       <span class="badge" id="nb-manut" style="background:rgba(239,68,68,.3);color:#fca5a5">0</span>
     </button>
 
-    <button class="nav-btn" onclick="showView('contas')">
+    <button class="nav-btn" onclick="window.location.href='contas-pagar.html'">
       <span class="icon dash"><i class="fa-solid fa-file-invoice-dollar"></i></span>
       <span class="label">Contas a Pagar</span>
       <span class="badge" id="nb-contas" style="background:rgba(239,68,68,.3);color:#fca5a5">0</span>
@@ -1347,110 +1347,6 @@ CREATE POLICY "allow_all" ON jstart_custos    FOR ALL USING (true) WITH CHECK (t
 
 
     <!-- ══════════════ CONTAS A PAGAR ══════════════ -->
-    <div id="view-contas" class="view">
-
-      <!-- KPIs row -->
-      <div class="kpi-grid" id="contas-kpis" style="grid-template-columns:repeat(5,1fr)"><!-- JS --></div>
-
-      <!-- Month navigator + actions bar -->
-      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem;margin-bottom:1rem">
-        <div style="display:flex;align-items:center;gap:.5rem">
-          <button class="btn btn-ghost btn-sm" onclick="contasMesNav(-1)"><i class="fa-solid fa-chevron-left"></i></button>
-          <div style="min-width:160px;text-align:center;font-family:'Syne',sans-serif;font-size:1rem;font-weight:700;color:var(--text)" id="contas-mes-label">—</div>
-          <button class="btn btn-ghost btn-sm" onclick="contasMesNav(+1)"><i class="fa-solid fa-chevron-right"></i></button>
-          <button class="btn btn-ghost btn-sm" onclick="contasMesHoje()" style="margin-left:.25rem">Hoje</button>
-        </div>
-        <div style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:center">
-          <select id="contas-filter-cat" onchange="renderContas()" class="btn btn-ghost btn-sm" style="padding:.45rem .7rem">
-            <option value="">Todas as categorias</option>
-            <option value="Aluguel">Aluguel</option>
-            <option value="Energia">Energia</option>
-            <option value="Funcionários">Funcionários</option>
-            <option value="Contador">Contador</option>
-            <option value="Seguro">Seguro</option>
-            <option value="Manutenção">Manutenção</option>
-            <option value="Consórcio / Financiamento">Consórcio / Financiamento</option>
-            <option value="Rastreador">Rastreador</option>
-            <option value="Bateria Elétrica">Bateria Elétrica</option>
-            <option value="Impostos / Taxas">Impostos / Taxas</option>
-            <option value="Fornecedor">Fornecedor</option>
-            <option value="Outros">Outros</option>
-          </select>
-          <select id="contas-filter-status" onchange="renderContas()" class="btn btn-ghost btn-sm" style="padding:.45rem .7rem">
-            <option value="">Todos os status</option>
-            <option value="Pendente">Pendente</option>
-            <option value="Pago">Pago</option>
-            <option value="Vencido">Vencido</option>
-            <option value="Agendado">Agendado</option>
-            <option value="Cancelado">Cancelado</option>
-          </select>
-          <div class="search-wrap"><i class="fa-solid fa-search"></i><input type="text" placeholder="Buscar conta..." id="contas-search" oninput="renderContas()"></div>
-          <button class="btn btn-ghost btn-sm" onclick="openContasRemessaModal()"><i class="fa-solid fa-layer-group"></i> Remessa</button>
-          <button class="btn btn-primary btn-sm" onclick="openContaModal()"><i class="fa-solid fa-plus"></i> Nova Conta</button>
-        </div>
-      </div>
-
-      <!-- Month summary strip -->
-      <div id="contas-resumo-strip" style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:.6rem;margin-bottom:1rem"><!-- JS --></div>
-
-      <!-- Main table -->
-      <div class="panel">
-        <div class="panel-header">
-          <span class="panel-title"><i class="fa-solid fa-file-invoice-dollar" style="color:var(--brand)"></i> Contas do Mês</span>
-          <div style="display:flex;gap:.5rem">
-            <button class="btn btn-ghost btn-sm" onclick="marcarSelecionadasPago()"><i class="fa-solid fa-check-double"></i> Pagar Selecionadas</button>
-            <button class="btn btn-ghost btn-sm" onclick="exportContasCSV()"><i class="fa-solid fa-download"></i> CSV</button>
-          </div>
-        </div>
-        <div class="tbl-wrap scroll-area" style="max-height:480px">
-          <table class="tbl" id="contas-table">
-            <thead>
-              <tr>
-                <th style="width:36px"><input type="checkbox" id="contas-chk-all" onchange="toggleAllContas(this.checked)" style="cursor:pointer"></th>
-                <th>Vencimento</th>
-                <th>Descrição</th>
-                <th>Categoria</th>
-                <th>Referência</th>
-                <th>Forma Pgto</th>
-                <th class="r">Valor</th>
-                <th>Pago em</th>
-                <th>Status</th>
-                <th>Ações</th>
-              </tr>
-            </thead>
-            <tbody id="contas-tbody">
-              <tr><td colspan="10" class="tbl-empty"><div class="spinner"></div></td></tr>
-            </tbody>
-          </table>
-        </div>
-        <div style="padding:.75rem 1rem;border-top:1px solid var(--border);background:#fafbfc;font-size:.7rem;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem">
-          <span id="contas-count">0 registros</span>
-          <span style="display:flex;gap:1.5rem">
-            <span>Total mês: <strong id="contas-total-mes" class="text-mono" style="color:var(--text)">R$ 0,00</strong></span>
-            <span>Pago: <strong id="contas-total-pago" class="text-mono" style="color:var(--green)">R$ 0,00</strong></span>
-            <span>Pendente: <strong id="contas-total-pend" class="text-mono" style="color:var(--amber)">R$ 0,00</strong></span>
-            <span>Vencido: <strong id="contas-total-venc" class="text-mono" style="color:var(--red)">R$ 0,00</strong></span>
-          </span>
-        </div>
-      </div>
-
-      <!-- Timeline / histórico anual -->
-      <div class="panel" style="margin-top:.75rem">
-        <div class="panel-header">
-          <span class="panel-title"><i class="fa-solid fa-calendar-days" style="color:var(--purple)"></i> Visão Anual — Mês a Mês</span>
-          <button class="btn btn-ghost btn-sm" onclick="exportChart('contasAnualChart')"><i class="fa-solid fa-download"></i></button>
-        </div>
-        <div class="panel-body">
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
-            <div class="chart-wrap" style="height:230px"><canvas id="contasAnualChart"></canvas></div>
-            <div id="contas-anual-table" class="scroll-area" style="max-height:230px"><!-- JS --></div>
-          </div>
-        </div>
-      </div>
-
-    </div>
-
-    <!-- ══════════════ CONTAS A RECEBER ══════════════ -->
     <div id="view-receber" class="view">
       <div class="kpi-grid" id="receber-kpis" style="grid-template-columns:repeat(5,1fr)"><!-- JS --></div>
 
@@ -2053,327 +1949,6 @@ CREATE POLICY "allow_all" ON jstart_custos    FOR ALL USING (true) WITH CHECK (t
 <!-- Toast area -->
 
 <!-- MODAL: Nova / Editar Conta -->
-<div class="modal-overlay" id="modal-conta">
-  <div class="modal modal-lg">
-    <div class="modal-header">
-      <h3 id="modal-conta-title"><i class="fa-solid fa-file-invoice-dollar"></i> Nova Conta a Pagar</h3>
-      <button class="btn-icon" onclick="closeModal('modal-conta')"><i class="fa-solid fa-xmark"></i></button>
-    </div>
-    <div class="modal-body">
-      <div class="form-grid" style="grid-template-columns:repeat(3,1fr)">
-        <span class="form-section-title">Identificação</span>
-        <div class="form-group" style="grid-column:span 2">
-          <label>Descrição *</label>
-          <input type="text" id="conta-desc" placeholder="Ex: Aluguel Galpão Janeiro/2025">
-        </div>
-        <div class="form-group">
-          <label>Categoria *</label>
-          <select id="conta-cat">
-            <option value="Aluguel">Aluguel</option>
-            <option value="Energia">Energia Elétrica</option>
-            <option value="Água">Água</option>
-            <option value="Internet / Telefone">Internet / Telefone</option>
-            <option value="Funcionários">Funcionários</option>
-            <option value="Contador">Contador</option>
-            <option value="Seguro">Seguro</option>
-            <option value="Manutenção">Manutenção</option>
-            <option value="Consórcio / Financiamento">Consórcio / Financiamento</option>
-            <option value="Rastreador">Rastreador</option>
-            <option value="Bateria Elétrica">Bateria Elétrica</option>
-            <option value="Impostos / Taxas">Impostos / Taxas</option>
-            <option value="Pneus / Freios">Pneus / Freios</option>
-            <option value="Revisão / Serviço">Revisão / Serviço</option>
-            <option value="IPVA / Licenciamento">IPVA / Licenciamento</option>
-            <option value="Fornecedor">Fornecedor</option>
-            <option value="Marketing">Marketing</option>
-            <option value="Outros">Outros</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label>Subcategoria / Tag</label>
-          <input type="text" id="conta-tag" placeholder="Ex: Moto FROTA-001">
-        </div>
-        <div class="form-group">
-          <label>Referência (moto / cliente)</label>
-          <select id="conta-ref">
-            <option value="">— Sem vínculo —</option>
-            <optgroup label="Motos" id="conta-ref-motos"></optgroup>
-            <optgroup label="Clientes" id="conta-ref-clientes"></optgroup>
-          </select>
-        </div>
-
-        <span class="form-section-title">Valores e Datas</span>
-        <div class="form-group">
-          <label>Valor *</label>
-          <div class="input-prefix"><span>R$</span><input type="number" id="conta-valor" placeholder="0,00" step="0.01" min="0"></div>
-        </div>
-        <div class="form-group">
-          <label>Vencimento *</label>
-          <input type="date" id="conta-vencimento">
-        </div>
-        <div class="form-group">
-          <label>Competência (mês)</label>
-          <input type="month" id="conta-competencia">
-        </div>
-        <div class="form-group">
-          <label>Forma de Pagamento</label>
-          <select id="conta-forma">
-            <option value="Boleto">Boleto</option>
-            <option value="PIX">PIX</option>
-            <option value="Transferência">Transferência (TED/DOC)</option>
-            <option value="Débito Automático">Débito Automático</option>
-            <option value="Cartão">Cartão</option>
-            <option value="Dinheiro">Dinheiro</option>
-            <option value="Cheque">Cheque</option>
-            <option value="Outros">Outros</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label>Favorecido / Fornecedor</label>
-          <input type="text" id="conta-favorecido" placeholder="Nome do fornecedor">
-        </div>
-        <div class="form-group">
-          <label>Nº Documento / Boleto</label>
-          <input type="text" id="conta-documento" placeholder="000.0000-0">
-        </div>
-
-        <span class="form-section-title">Recorrência</span>
-        <div class="form-group">
-          <label>Tipo</label>
-          <select id="conta-recorrencia" onchange="toggleRecorrencia()">
-            <option value="Avulso">Avulso (única vez)</option>
-            <option value="Mensal">Mensal</option>
-            <option value="Bimestral">Bimestral</option>
-            <option value="Trimestral">Trimestral</option>
-            <option value="Semestral">Semestral</option>
-            <option value="Anual">Anual</option>
-          </select>
-        </div>
-        <div class="form-group" id="rec-parcelas-wrap">
-          <label>Nº de Parcelas / Repetições</label>
-          <input type="number" id="conta-parcelas" value="12" min="1" max="120">
-        </div>
-        <div class="form-group">
-          <label>Prioridade</label>
-          <select id="conta-prioridade">
-            <option value="Normal">Normal</option>
-            <option value="Alta">Alta</option>
-            <option value="Urgente">Urgente</option>
-            <option value="Baixa">Baixa</option>
-          </select>
-        </div>
-
-        <span class="form-section-title">Pagamento</span>
-        <div class="form-group">
-          <label>Status *</label>
-          <select id="conta-status" onchange="togglePagoFields()">
-            <option value="Pendente">Pendente</option>
-            <option value="Agendado">Agendado</option>
-            <option value="Pago">Pago</option>
-            <option value="Vencido">Vencido</option>
-            <option value="Cancelado">Cancelado</option>
-          </select>
-        </div>
-        <div class="form-group" id="campo-data-pago">
-          <label>Data do Pagamento</label>
-          <input type="date" id="conta-data-pago">
-        </div>
-        <div class="form-group" id="campo-val-pago">
-          <label>Valor Pago (R$)</label>
-          <div class="input-prefix"><span>R$</span><input type="number" id="conta-valor-pago" placeholder="0,00" step="0.01"></div>
-        </div>
-        <div class="form-group" style="grid-column:1/-1">
-          <label>Observações</label>
-          <textarea id="conta-obs" rows="2" placeholder="Notas, linha digitável, código PIX..."></textarea>
-        </div>
-      </div>
-    </div>
-    <div class="modal-footer">
-      <button class="btn btn-ghost" onclick="closeModal('modal-conta')">Cancelar</button>
-      <button class="btn btn-success" onclick="saveConta(true)" id="btn-save-pagar" style="display:none"><i class="fa-solid fa-check"></i> Salvar e Marcar Pago</button>
-      <button class="btn btn-primary" onclick="saveConta(false)"><i class="fa-solid fa-save"></i> Salvar</button>
-    </div>
-  </div>
-</div>
-
-<!-- MODAL: Remessa (lançamento em lote) -->
-<div class="modal-overlay" id="modal-remessa">
-  <div class="modal modal-lg">
-    <div class="modal-header">
-      <h3><i class="fa-solid fa-layer-group"></i> Lançamento em Remessa</h3>
-      <button class="btn-icon" onclick="closeModal('modal-remessa')"><i class="fa-solid fa-xmark"></i></button>
-    </div>
-    <div class="modal-body">
-      <div style="background:var(--brand-l);border:1px solid #bae6fd;border-radius:8px;padding:.85rem;margin-bottom:1rem;font-size:.78rem;color:var(--brand-d)">
-        <strong>Remessa:</strong> Lança automaticamente uma conta recorrente para múltiplas motos ou períodos de uma vez.
-      </div>
-
-      <div class="tab-bar" style="margin-bottom:1rem">
-        <button class="tab-item active" onclick="switchRemessaTab('frota')"><i class="fa-solid fa-motorcycle"></i> Por Frota</button>
-        <button class="tab-item" onclick="switchRemessaTab('periodo')"><i class="fa-solid fa-calendar"></i> Por Período</button>
-        <button class="tab-item" onclick="switchRemessaTab('importar')"><i class="fa-solid fa-file-import"></i> Importar CSV</button>
-      </div>
-
-      <!-- Tab: Por Frota -->
-      <div id="rem-tab-frota">
-        <div class="form-grid cols3" style="margin-bottom:.75rem">
-          <div class="form-group">
-            <label>Categoria *</label>
-            <select id="rem-cat">
-              <option value="Seguro">Seguro</option>
-              <option value="Rastreador">Rastreador</option>
-              <option value="Manutenção">Manutenção</option>
-              <option value="Bateria Elétrica">Bateria Elétrica</option>
-              <option value="IPVA / Licenciamento">IPVA / Licenciamento</option>
-              <option value="Consórcio / Financiamento">Consórcio / Financiamento</option>
-              <option value="Outros">Outros</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label>Valor por Moto (R$)</label>
-            <div class="input-prefix"><span>R$</span><input type="number" id="rem-valor" placeholder="0,00" step="0.01"></div>
-          </div>
-          <div class="form-group">
-            <label>Vencimento</label>
-            <input type="date" id="rem-vencimento">
-          </div>
-          <div class="form-group">
-            <label>Forma de Pagamento</label>
-            <select id="rem-forma">
-              <option>Boleto</option><option>PIX</option><option>Débito Automático</option><option>Transferência</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label>Favorecido</label>
-            <input type="text" id="rem-favorecido" placeholder="Seguradora / Fornecedor">
-          </div>
-          <div class="form-group">
-            <label>Competência</label>
-            <input type="month" id="rem-competencia">
-          </div>
-        </div>
-        <div class="form-group" style="margin-bottom:.75rem">
-          <label>Observação padrão</label>
-          <input type="text" id="rem-obs" placeholder="Descrição que aparece em cada conta">
-        </div>
-        <div style="background:#f8fafc;border:1px solid var(--border);border-radius:8px;padding:.85rem;margin-bottom:.75rem">
-          <div style="font-size:.72rem;font-weight:700;text-transform:uppercase;color:var(--muted);margin-bottom:.6rem">Selecionar Motos</div>
-          <div style="display:flex;gap:.5rem;margin-bottom:.6rem">
-            <button class="btn btn-ghost btn-sm" onclick="remSelectAll(true)">Selecionar Todas</button>
-            <button class="btn btn-ghost btn-sm" onclick="remSelectAll(false)">Desmarcar Todas</button>
-          </div>
-          <div id="rem-motos-list" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:.4rem;max-height:200px;overflow-y:auto"></div>
-        </div>
-        <div style="font-size:.8rem;color:var(--muted)">Total selecionadas: <strong id="rem-motos-count" style="color:var(--brand)">0</strong> motos · Total: <strong id="rem-total-val" style="color:var(--green)">R$ 0,00</strong></div>
-      </div>
-
-      <!-- Tab: Por Período -->
-      <div id="rem-tab-periodo" style="display:none">
-        <div class="form-grid cols3" style="margin-bottom:.75rem">
-          <div class="form-group">
-            <label>Categoria</label>
-            <select id="rem-p-cat">
-              <option>Aluguel</option><option>Energia</option><option>Funcionários</option>
-              <option>Contador</option><option>Outros</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label>Descrição</label>
-            <input type="text" id="rem-p-desc" placeholder="Conta mensal recorrente">
-          </div>
-          <div class="form-group">
-            <label>Valor Mensal (R$)</label>
-            <div class="input-prefix"><span>R$</span><input type="number" id="rem-p-valor" step="0.01"></div>
-          </div>
-          <div class="form-group">
-            <label>Mês Inicial</label>
-            <input type="month" id="rem-p-inicio">
-          </div>
-          <div class="form-group">
-            <label>Mês Final</label>
-            <input type="month" id="rem-p-fim">
-          </div>
-          <div class="form-group">
-            <label>Dia de Vencimento</label>
-            <input type="number" id="rem-p-dia" value="10" min="1" max="31">
-          </div>
-          <div class="form-group">
-            <label>Favorecido</label>
-            <input type="text" id="rem-p-favorecido">
-          </div>
-          <div class="form-group">
-            <label>Forma de Pagamento</label>
-            <select id="rem-p-forma">
-              <option>Boleto</option><option>PIX</option><option>Débito Automático</option><option>Transferência</option>
-            </select>
-          </div>
-        </div>
-        <div style="font-size:.8rem;color:var(--muted)">Serão criadas <strong id="rem-p-count" style="color:var(--brand)">0</strong> contas · Total: <strong id="rem-p-total" style="color:var(--green)">R$ 0,00</strong></div>
-      </div>
-
-      <!-- Tab: Importar CSV -->
-      <div id="rem-tab-importar" style="display:none">
-        <div style="background:#f8fafc;border:2px dashed var(--border);border-radius:10px;padding:2rem;text-align:center;margin-bottom:1rem">
-          <i class="fa-solid fa-file-csv" style="font-size:2rem;color:var(--muted);margin-bottom:.5rem"></i>
-          <p style="font-size:.82rem;color:var(--muted);margin-bottom:.75rem">Arraste ou selecione um arquivo CSV</p>
-          <button class="btn btn-ghost" onclick="el('rem-csv-file').click()"><i class="fa-solid fa-upload"></i> Selecionar CSV</button>
-          <input type="file" id="rem-csv-file" accept=".csv" style="display:none" onchange="handleRemessaCSV(event)">
-        </div>
-        <div style="font-size:.72rem;color:var(--muted);background:#f1f5f9;border-radius:8px;padding:.75rem;font-family:DM Mono,monospace">
-          Formato esperado: descricao,categoria,favorecido,valor,vencimento,forma<br>
-          Ex: Seguro FROTA-001,Seguro,Porto Seguro,120.00,2025-01-10,Boleto
-        </div>
-        <div id="rem-csv-preview" style="margin-top:.75rem"></div>
-      </div>
-    </div>
-    <div class="modal-footer">
-      <button class="btn btn-ghost" onclick="closeModal('modal-remessa')">Cancelar</button>
-      <button class="btn btn-primary" onclick="saveRemessa()"><i class="fa-solid fa-layer-group"></i> Lançar Remessa</button>
-    </div>
-  </div>
-</div>
-
-<!-- MODAL: Detalhe / Quitar Conta -->
-<div class="modal-overlay" id="modal-quitar">
-  <div class="modal modal-sm">
-    <div class="modal-header">
-      <h3 style="color:var(--green)"><i class="fa-solid fa-check-circle"></i> Registrar Pagamento</h3>
-      <button class="btn-icon" onclick="closeModal('modal-quitar')"><i class="fa-solid fa-xmark"></i></button>
-    </div>
-    <div class="modal-body">
-      <div id="quitar-info" style="background:#f8fafc;border:1px solid var(--border);border-radius:8px;padding:.85rem;margin-bottom:1rem;font-size:.82rem"></div>
-      <div class="form-grid cols2">
-        <div class="form-group">
-          <label>Data do Pagamento *</label>
-          <input type="date" id="quitar-data">
-        </div>
-        <div class="form-group">
-          <label>Valor Pago (R$) *</label>
-          <div class="input-prefix"><span>R$</span><input type="number" id="quitar-valor" step="0.01"></div>
-        </div>
-        <div class="form-group" style="grid-column:1/-1">
-          <label>Forma de Pagamento</label>
-          <select id="quitar-forma">
-            <option>PIX</option><option>Boleto</option><option>Transferência</option>
-            <option>Débito Automático</option><option>Dinheiro</option><option>Cartão</option>
-          </select>
-        </div>
-        <div class="form-group" style="grid-column:1/-1">
-          <label>Observação</label>
-          <input type="text" id="quitar-obs" placeholder="Comprovante, nº transação...">
-        </div>
-      </div>
-    </div>
-    <div class="modal-footer">
-      <button class="btn btn-ghost" onclick="closeModal('modal-quitar')">Cancelar</button>
-      <button class="btn btn-success" onclick="confirmarQuitar()"><i class="fa-solid fa-check"></i> Confirmar Pagamento</button>
-    </div>
-  </div>
-</div>
-
-
-<!-- MODAL: Cronograma de Quitação da Moto -->
-<!-- ═══ MODAL VARIÂNCIA DE MANUTENÇÃO ═══ -->
 <div class="modal-overlay" id="modal-variancia">
   <div class="modal" style="max-width:680px;width:96vw">
     <div class="modal-header" style="border-bottom:2px solid var(--amber)">
@@ -5186,11 +4761,11 @@ function getContaStatusCalc(ct){
 // ─── Navegação mensal ─────────────────────────────────────
 function contasMesNav(dir){
   contasMesAtual = new Date(contasMesAtual.getFullYear(), contasMesAtual.getMonth()+dir, 1);
-  renderContas();
+  
 }
 function contasMesHoje(){
   contasMesAtual = new Date();
-  renderContas();
+  
 }
 
 // ─── KPIs ────────────────────────────────────────────────
@@ -5366,7 +4941,7 @@ function renderContasAnual(){
       <thead><tr><th>Mês</th><th class="r">Lançado</th><th class="r">Pago</th><th class="r">Saldo</th></tr></thead>
       <tbody>${meses.map((m,i)=>{
         const saldo = totais[i]-pagos[i];
-        return `<tr style="${i===contasMesAtual.getMonth()?'background:var(--brand-l);':''}" onclick="contasMesAtual=new Date(${ano},${i},1);renderContas();" style="cursor:pointer">
+        return `<tr style="${i===contasMesAtual.getMonth()?'background:var(--brand-l);':''}" onclick="contasMesAtual=new Date(${ano},${i},1);" style="cursor:pointer">
           <td style="font-weight:${i===contasMesAtual.getMonth()?700:400}">${labels[i]}</td>
           <td class="r text-mono">${fmt(totais[i])}</td>
           <td class="r text-mono" style="color:var(--green)">${fmt(pagos[i])}</td>
@@ -5502,7 +5077,7 @@ function saveConta(marcarPago=false){
 
   saveLocal();
   closeModal('modal-conta');
-  renderContas();
+  
   updateSidebarBadges();
 }
 
@@ -5542,7 +5117,7 @@ function confirmarQuitar(){
     : c);
   saveLocal();
   closeModal('modal-quitar');
-  renderContas();
+  
   toast('Pagamento registrado! ✅');
 }
 
@@ -5558,7 +5133,7 @@ function marcarSelecionadasPago(){
   DB.contas = DB.contas.map(c=> ids.includes(c.id)&&c.status!=='Pago'
     ? {...c, status:'Pago', data_pago:d, valor_pago:parseFloat(c.valor)||0}
     : c);
-  saveLocal(); renderContas();
+  saveLocal(); 
   toast(`${ids.length} conta(s) marcadas como pagas!`);
 }
 
@@ -5568,7 +5143,7 @@ const _origDoDelete = window.doDelete || function(){};
 window.doDelete = function(type, id){
   if(type==='conta'){
     DB.contas = DB.contas.filter(c=>c.id!==id);
-    saveLocal(); renderContas(); toast('Conta excluída.');
+    saveLocal();  toast('Conta excluída.');
     return;
   }
   if(type==='receber'){
@@ -5693,7 +5268,7 @@ function saveRemessaFrota(){
     });
     n++;
   });
-  saveLocal(); closeModal('modal-remessa'); renderContas();
+  saveLocal(); closeModal('modal-remessa'); 
   toast(`Remessa lançada: ${n} contas criadas!`);
 }
 
@@ -5722,7 +5297,7 @@ function saveRemessaPeriodo(){
     });
     n++;
   }
-  saveLocal(); closeModal('modal-remessa'); renderContas();
+  saveLocal(); closeModal('modal-remessa'); 
   toast(`Remessa por período: ${n} contas criadas!`);
 }
 
@@ -5756,7 +5331,7 @@ function saveRemessaCSV(){
       obs:'', tag:'', referencia:'', parcelas:1,
     });
   });
-  saveLocal(); closeModal('modal-remessa'); renderContas();
+  saveLocal(); closeModal('modal-remessa'); 
   toast(`${contasCSVBuffer.length} contas importadas via CSV!`);
   contasCSVBuffer=[];
 }
